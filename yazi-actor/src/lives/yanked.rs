@@ -43,6 +43,9 @@ impl UserData for Yanked {
 	fn add_methods<M: UserDataMethods<Self>>(methods: &mut M) {
 		methods.add_meta_method(MetaMethod::Len, |_, me, ()| Ok(me.len()));
 
+		methods
+			.add_method("urls", |lua, me, ()| lua.create_sequence_from(me.urls().map(|u| u.to_owned())));
+
 		methods.add_meta_method_mut(MetaMethod::Index, |lua, me, idx: usize| {
 			let Some(file) = idx.checked_sub(1).and_then(|i| me.inner.get_index(i)) else {
 				return Ok(None);

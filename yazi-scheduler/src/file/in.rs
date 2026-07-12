@@ -129,12 +129,13 @@ impl FileIn {
 // --- Copy
 #[derive(Clone, Debug)]
 pub struct FileInCopy {
-	pub(crate) id:     Id,
-	pub(crate) from:   UrlBuf,
-	pub(crate) to:     UrlBuf,
-	pub(crate) follow: bool,
-	pub(crate) force:  bool,
-	pub(crate) stat:   Option<Stat>,
+	pub(crate) id:      Id,
+	pub(crate) from:    UrlBuf,
+	pub(crate) to:      UrlBuf,
+	pub(crate) follow:  bool,
+	pub(crate) force:   bool,
+	pub(crate) replace: bool,
+	pub(crate) stat:    Option<Stat>,
 }
 
 impl TaskIn for FileInCopy {
@@ -160,8 +161,14 @@ impl FileInCopy {
 			from,
 			to,
 			force,
+			replace: false,
 			stat: None,
 		}
+	}
+
+	pub fn with_replace(mut self, replace: bool) -> Self {
+		self.replace = replace;
+		self
 	}
 
 	pub(super) async fn prepare(&mut self, force: bool) -> io::Result<()> {
@@ -192,13 +199,14 @@ impl FromLua for FileInCopy {
 // --- Move
 #[derive(Clone, Debug)]
 pub struct FileInMove {
-	pub(crate) id:     Id,
-	pub(crate) from:   UrlBuf,
-	pub(crate) to:     UrlBuf,
-	pub(crate) follow: bool,
-	pub(crate) force:  bool,
-	pub(crate) stat:   Option<Stat>,
-	pub(crate) drop:   Option<mpsc::Sender<()>>,
+	pub(crate) id:      Id,
+	pub(crate) from:    UrlBuf,
+	pub(crate) to:      UrlBuf,
+	pub(crate) follow:  bool,
+	pub(crate) force:   bool,
+	pub(crate) replace: bool,
+	pub(crate) stat:    Option<Stat>,
+	pub(crate) drop:    Option<mpsc::Sender<()>>,
 }
 
 impl TaskIn for FileInMove {
@@ -224,9 +232,15 @@ impl FileInMove {
 			from,
 			to,
 			force,
+			replace: false,
 			stat: None,
 			drop: None,
 		}
+	}
+
+	pub fn with_replace(mut self, replace: bool) -> Self {
+		self.replace = replace;
+		self
 	}
 
 	pub(super) async fn prepare(&mut self) -> io::Result<bool> {

@@ -86,6 +86,7 @@ impl Traverse for FileInCopy {
 			to: to.unwrap(),
 			follow: self.follow,
 			force: self.force,
+			replace: false,
 			stat: Some(stat),
 		}
 	}
@@ -107,6 +108,7 @@ impl Traverse for FileInMove {
 			to: to.unwrap(),
 			follow: self.follow,
 			force: self.force,
+			replace: false,
 			stat: Some(stat),
 			drop: self.drop.clone(),
 		}

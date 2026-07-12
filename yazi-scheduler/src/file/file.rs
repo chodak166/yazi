@@ -29,6 +29,14 @@ impl File {
 		let id = task.id;
 		let ops = self.ops.clone();
 
+		if task.replace {
+			ctx!(task, task.init().await)?;
+			task.force = true;
+			if !ctx_or_not_found!(task, engine::same_entry(&task.from, &task.to).await).is_same() {
+				ctx!(task, Self::remove(&task.to).await)?;
+			}
+		}
+
 		if task.force
 			&& ctx_or_not_found!(task, engine::same_entry(&task.from, &task.to).await).is_same()
 		{
@@ -84,6 +92,14 @@ impl File {
 	pub(crate) async fn r#move(&self, mut task: FileInMove) -> Result<(), FileOutMove> {
 		let id = task.id;
 		let ops = self.ops.clone();
+
+		if task.replace {
+			ctx!(task, task.init().await)?;
+			task.force = true;
+			if !ctx_or_not_found!(task, engine::same_entry(&task.from, &task.to).await).is_same() {
+				ctx!(task, Self::remove(&task.to).await)?;
+			}
+		}
 
 		if !ctx!(task, task.prepare().await)? {
 			ops.out(id, HookInOutMove::from(&task));
@@ -148,6 +164,23 @@ impl File {
 		ctx_or_not_found!(task, rx.total_with(|n| self.ops.out(task.id, FileOutMoveDo::Adv(n))).await);
 
 		Ok(self.ops.out(task.id, FileOutMoveDo::Succ(false)))
+	}
+
+	/// Removes a URL entirely, so that a `replace` copy/move can start from scratch.
+	async fn remove(to: &UrlBuf) -> io::Result<()> {
+		let stat = match engine::lstat(to).await {
+			Err(e) if e.kind() == NotFound => return Ok(()),
+			r => r?,
+		};
+
+		if stat.is_dir() && !stat.is_indirect() {
+			engine::remove_dir_all(to).await?.finish().await?;
+		} else if stat.is_dir_like() {
+			engine::remove_dir(to).await?;
+		} else {
+			engine::remove_file(to).await?;
+		}
+		Ok(())
 	}
 
 	async fn move_fast(&self, task: &FileInMove) -> Result<bool> {
