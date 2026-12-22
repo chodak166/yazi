@@ -52,7 +52,7 @@ jobs:
           token: ${{ secrets.WINGET_TOKEN }}
 
   snapcraft:
-    if: ${{ !github.event.release.prerelease }}
+    if: ${{ false }} # Fork: Snap Store promotion disabled
     runs-on: ubuntu-latest
     steps:
       - name: Promote snap to stable
