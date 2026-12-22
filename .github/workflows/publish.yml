@@ -50,14 +50,3 @@ jobs:
           identifier: sxyazi.yazi
           installers-regex: 'yazi-(x86_64|aarch64)-pc-windows-msvc\.(zip|msi)$'
           token: ${{ secrets.WINGET_TOKEN }}
-
-  snapcraft:
-    if: ${{ false }} # Fork: Snap Store promotion disabled
-    runs-on: ubuntu-latest
-    steps:
-      - name: Promote snap to stable
-        env:
-          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_TOKEN }}
-        run: |
-          sudo snap install --classic snapcraft
-          snapcraft promote yazi --from-channel latest/candidate --to-channel latest/stable --yes
