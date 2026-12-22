@@ -24,9 +24,10 @@ jobs:
           - os: ubuntu-latest
             target: i686-unknown-linux-gnu
             gcc: gcc-i686-linux-gnu
-          - os: ubuntu-latest
-            target: riscv64gc-unknown-linux-gnu
-            gcc: gcc-riscv64-linux-gnu
+          # Fork: gcc-riscv64-linux-gnu apt install hung 40m+; re-enable when needed.
+          # - os: ubuntu-latest
+          #   target: riscv64gc-unknown-linux-gnu
+          #   gcc: gcc-riscv64-linux-gnu
           - os: ubuntu-latest
             target: sparc64-unknown-linux-gnu
             gcc: gcc-sparc64-linux-gnu
